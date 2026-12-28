@@ -241,5 +241,49 @@
   }
   $("verifyBtn").addEventListener("click", runVerify);
 
+  // Presentational only: reveal on scroll, hero live price chip, hero CTA.
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var revealEls = document.querySelectorAll(".reveal");
+  if (reduced || !("IntersectionObserver" in window)) {
+    revealEls.forEach(function (el) { el.classList.add("in"); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.08 });
+    revealEls.forEach(function (el) { io.observe(el); });
+  }
+  var heroRun = $("heroRun");
+  if (heroRun) heroRun.addEventListener("click", function () { $("fetchBtn").click(); });
+  (async function heroChip() {
+    var priceEl = $("heroPrice"), changeEl = $("heroChange");
+    if (!priceEl) return;
+    try {
+      var res = await fetch("https://api.mexc.com/api/v3/ticker/24hr?symbol=BTCUSDT");
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      var d = await res.json();
+      var target = Number(d.lastPrice);
+      if (!isFinite(target) || target <= 0) throw new Error("no price");
+      var pct = Number(d.priceChangePercent) * 100;
+      changeEl.textContent = (pct >= 0 ? "+" : "") + pct.toFixed(2) + "% in 24h";
+      changeEl.className = "chip-change " + (pct >= 0 ? "up" : "down");
+      if (reduced) { priceEl.textContent = "$" + target.toLocaleString("en-US", { maximumFractionDigits: 2 }); return; }
+      var start = null;
+      function tick(ts) {
+        if (!start) start = ts;
+        var p = Math.min(1, (ts - start) / 900);
+        var eased = 1 - Math.pow(1 - p, 3);
+        priceEl.textContent = "$" + (target * eased).toLocaleString("en-US", { maximumFractionDigits: 2 });
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    } catch (err) {
+      priceEl.textContent = "Live price unavailable here";
+      changeEl.textContent = "Use Fetch live or a manual snapshot below. Nothing is invented.";
+      changeEl.className = "chip-change";
+    }
+  })();
+
   render();
 })();
