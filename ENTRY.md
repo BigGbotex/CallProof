@@ -51,7 +51,7 @@ Three sponsor layers map directly onto the design:
 
 ## What is verified, and what is not claimed
 
-Verified today: 13 automated tests pass, covering canonical hashing, LONG, SHORT, and NO TRADE rules, chain linking, tamper detection, broken chain detection, outcome scoring, and the Arweave payload format. The CLI runs against live MEXC data and produces a receipt that the verifier accepts. The web app seals, exports, verifies, runs the tamper demo, and scores outcomes in the browser.
+Verified today: 13 automated tests pass, covering canonical hashing, LONG, SHORT, and NO TRADE rules, chain linking, tamper detection, broken chain detection, outcome scoring, and the Arweave payload format. The CLI runs against live MEXC data and produces a receipt that the verifier accepts. The live web app was verified end to end on 28 December 2026: live BTC price loaded through a same-origin proxy (MEXC sends no CORS header, so browsers cannot read it directly), the agent sealed a SHORT call at 48698.13 with confidence 69, receipt 076fc383ed4fd24384c6ac556abb524ca19dc2c7e8969d2652033c13a4d5f421, the verifier showed PASS, and the tamper demo showed FAIL on an edited copy while the original stayed untouched.
 
 Not claimed: the agent is rule based and deterministic, not an LLM. These are paper signals only. CallProof executes no trades, holds no keys, and gives no financial advice. No returns are claimed anywhere, because the scorecard starts empty and only sealed calls can enter it. That restraint is the point of the product.
 
