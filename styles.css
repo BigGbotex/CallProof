@@ -151,3 +151,6 @@ footer{border-top:1px solid var(--line);padding:26px clamp(16px,4vw,44px) 40px;c
   .reveal{opacity:1;transform:none}
   .dot{animation:none}
 }
+
+#scorecard h2,#scorecard h3{color:var(--text)}
+.stat span{color:#c7d2e0}

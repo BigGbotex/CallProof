@@ -60,7 +60,7 @@
     var sym = symbol();
     setStatus("Fetching " + sym + " from MEXC public API...");
     try {
-      var res = await fetch("https://api.mexc.com/api/v3/ticker/24hr?symbol=" + encodeURIComponent(sym));
+      var res = await fetch("/.netlify/functions/mexc?symbol=" + encodeURIComponent(sym)).catch(function(){ return fetch("https://api.mexc.com/api/v3/ticker/24hr?symbol=" + encodeURIComponent(sym)); });
       if (!res.ok) throw new Error("MEXC returned HTTP " + res.status);
       var d = await res.json();
       if (!d.lastPrice) throw new Error("MEXC response had no lastPrice for " + sym);
@@ -260,7 +260,7 @@
     var priceEl = $("heroPrice"), changeEl = $("heroChange");
     if (!priceEl) return;
     try {
-      var res = await fetch("https://api.mexc.com/api/v3/ticker/24hr?symbol=BTCUSDT");
+      var res = await fetch("/.netlify/functions/mexc?symbol=BTCUSDT").catch(function(){ return fetch("https://api.mexc.com/api/v3/ticker/24hr?symbol=BTCUSDT"); });
       if (!res.ok) throw new Error("HTTP " + res.status);
       var d = await res.json();
       var target = Number(d.lastPrice);

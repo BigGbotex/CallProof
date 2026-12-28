@@ -170,7 +170,7 @@
     var out = { sealed: receipts.length, scored: 0, hits: 0, misses: 0, open: 0, abstained: 0, hitRate: null };
     receipts.forEach(function (r) {
       var o = byHash[r.hash];
-      if (!o) return;
+      if (!o) { if (r.signal && r.signal.direction === "NO TRADE") out.abstained++; else out.open++; return; }
       var scored = scoreOutcome(r, o.outcomePrice);
       if (scored.status === "HIT") { out.hits++; out.scored++; }
       else if (scored.status === "MISS") { out.misses++; out.scored++; }
