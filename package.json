@@ -1,0 +1,1 @@
+{"description":"Seal the call before the outcome. A verifiable AI trading agent with hash chained paper signal receipts.","engines":{"node":">=18"},"license":"MIT","name":"callproof","private":true,"scripts":{"agent":"node scripts/agent.mjs","serve":"python3 -m http.server 4174","test":"node scripts/test.mjs"},"version":"1.0.0"}

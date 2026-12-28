@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CallProof: Seal the call before the outcome</title>
+<meta name="description" content="A verifiable AI trading agent that seals every paper signal in a tamper evident receipt before the outcome is known." />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="#top"><span class="mark">CP</span> CallProof</a>
+  <nav>
+    <a href="#agent">Agent</a><a href="#chain">Receipt chain</a><a href="#verify">Verify</a><a href="#scorecard">Scorecard</a>
+  </nav>
+  <span class="pill">Paper signals only</span>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <p class="eyebrow">Decentralize AI Hackathon, Round 2</p>
+    <h1>Seal the call <span>before the outcome.</span></h1>
+    <p class="sub">Every AI trading call is easy to fake after price moves. CallProof seals the signal, the inputs, and the reasoning in a hash chained receipt first. Later, anyone can verify that nothing was rewritten.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#agent">Run the agent</a>
+      <a class="btn" href="#verify">Verify a receipt</a>
+    </div>
+    <p class="honest">Rule based agent, not an LLM. No real trades. Not financial advice. Arweave export is ready to upload, not yet uploaded. Nosana job is ready to deploy, not yet run.</p>
+  </section>
+
+  <section id="agent" class="grid">
+    <article class="card">
+      <h2>1. Market snapshot</h2>
+      <label>Symbol
+        <select id="symbolSelect">
+          <option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option>
+          <option>BNBUSDT</option><option>XRPUSDT</option><option>DOGEUSDT</option>
+        </select>
+      </label>
+      <label>Or type your own symbol <input id="symbolCustom" placeholder="Example: ARUSDT" /></label>
+      <button id="fetchBtn" class="btn primary" type="button">Fetch live from MEXC</button>
+      <p id="fetchStatus" class="status">Live data comes from the MEXC public API. If the browser blocks it, enter a manual snapshot below. CallProof never invents live data.</p>
+      <div class="fields">
+        <label>Price (USDT) <input id="price" type="number" step="any" placeholder="48277.89" /></label>
+        <label>24h change % <input id="change" type="number" step="any" placeholder="-3.11" /></label>
+        <label>24h quote volume $ <input id="volume" type="number" step="any" placeholder="201189030" /></label>
+        <label>24h high <input id="high" type="number" step="any" /></label>
+        <label>24h low <input id="low" type="number" step="any" /></label>
+        <label>RSI (optional) <input id="rsi" type="number" step="any" min="0" max="100" placeholder="Leave blank if unknown" /></label>
+      </div>
+      <div class="chips">
+        <span>Starting points:</span>
+        <button type="button" class="chip" data-example="long">Strong up day</button>
+        <button type="button" class="chip" data-example="short">Strong down day</button>
+        <button type="button" class="chip" data-example="flat">Flat day, no trade</button>
+      </div>
+      <button id="decideBtn" class="btn primary big" type="button">Ask the agent</button>
+    </article>
+
+    <article class="card signal-card">
+      <h2>2. Signal</h2>
+      <div id="signalEmpty" class="empty">Fetch a snapshot or enter numbers, then ask the agent. NO TRADE is a valid honest answer.</div>
+      <div id="signalBox" hidden>
+        <div class="signal-head">
+          <strong id="direction">NO TRADE</strong>
+          <span id="confidenceLabel">Confidence 0</span>
+        </div>
+        <div class="gauge"><div id="gaugeFill"></div></div>
+        <dl class="levels">
+          <div><dt>Entry</dt><dd id="entry">-</dd></div>
+          <div><dt>Invalidation</dt><dd id="invalidation">-</dd></div>
+          <div><dt>Target</dt><dd id="target">-</dd></div>
+        </dl>
+        <ul id="reasoning"></ul>
+        <button id="sealBtn" class="btn primary big" type="button">Seal this call now</button>
+        <p class="status">Sealing writes a SHA-256 receipt linked to the previous receipt hash. The sealed receipt cannot be edited by outcome entry.</p>
+        <div id="stamp" class="stamp" hidden>SEALED</div>
+        <code id="sealedHash" class="hash"></code>
+      </div>
+    </article>
+  </section>
+
+  <section id="chain" class="card">
+    <div class="row">
+      <h2>3. Receipt chain</h2>
+      <div class="actions">
+        <button id="exportBtn" class="btn" type="button">Export bundle JSON</button>
+        <button id="arweaveBtn" class="btn" type="button">Export Arweave payload</button>
+        <button id="clearBtn" class="btn danger" type="button">Clear local chain</button>
+      </div>
+    </div>
+    <p class="status">Stored in this browser localStorage. Export before clearing. Arweave payload is an upload ready file with tags, clearly marked not uploaded.</p>
+    <div id="chainList" class="chain"></div>
+  </section>
+
+  <section id="verify" class="grid">
+    <article class="card">
+      <h2>4. Verify anyone</h2>
+      <p>Paste a receipt bundle JSON. CallProof recomputes every hash and checks the chain link by link.</p>
+      <textarea id="verifyInput" rows="9" placeholder="Paste bundle JSON here"></textarea>
+      <div class="actions">
+        <button id="verifyBtn" class="btn primary" type="button">Verify bundle</button>
+        <button id="loadMineBtn" class="btn" type="button">Load my chain</button>
+        <button id="tamperBtn" class="btn" type="button">Tamper demo</button>
+      </div>
+      <p class="status">Tamper demo edits a copy only, for example the entry price, and should show FAIL. Your original chain stays untouched.</p>
+    </article>
+    <article class="card">
+      <h2>Verification result</h2>
+      <div id="verifyResult" class="empty">No bundle checked yet.</div>
+    </article>
+  </section>
+
+  <section id="scorecard" class="card">
+    <h2>5. Scorecard from sealed receipts only</h2>
+    <div id="stats" class="stats"></div>
+    <p class="status">Record an outcome price against a sealed receipt. The outcome is stored separately and references the receipt hash. It never edits the sealed call.</p>
+    <div id="outcomeList"></div>
+  </section>
+
+  <section class="card">
+    <h2>Why this needs decentralized AI infrastructure</h2>
+    <div class="three">
+      <div><h3>MEXC</h3><p>Live public market snapshots are the agent input, and the signal targets AI trading and agent economies.</p></div>
+      <div><h3>Arweave</h3><p>A sealed receipt only matters if it cannot quietly disappear. The export format carries the receipt and tags for permanent storage.</p></div>
+      <div><h3>Nosana</h3><p>The same agent CLI ships with a container and Nosana job definition, so inference can run on decentralized GPU instead of one private server.</p></div>
+    </div>
+  </section>
+</main>
+<footer>CallProof. Paper signals only. Not financial advice. Built for Decentralize AI Hackathon Round 2.</footer>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

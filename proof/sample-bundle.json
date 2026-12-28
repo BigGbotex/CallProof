@@ -1,0 +1,42 @@
+{
+  "version": "callproof/1",
+  "exportedAt": "2026-12-28T10:32:15.357Z",
+  "receipts": [
+    {
+      "version": "callproof/1",
+      "agentVersion": "1.0.0",
+      "sealedAt": "2026-12-28T10:32:15.356Z",
+      "prevHash": "GENESIS",
+      "input": {
+        "symbol": "BTCUSDT",
+        "price": 48283.84,
+        "changePct24h": -3.07,
+        "quoteVolume24h": 200846407.4,
+        "high24h": 50321.78,
+        "low24h": 47701.51,
+        "rsi": null,
+        "source": "MEXC live"
+      },
+      "signal": {
+        "direction": "SHORT",
+        "confidence": 78,
+        "entry": 48283.84,
+        "invalidation": 49200.93360019,
+        "target": 46449.65279962,
+        "rangePct": 5.4268,
+        "reasoning": [
+          "24h change is -3.07% at price 48283.84 (MEXC live snapshot).",
+          "24h range is 5.43% of price, used to size invalidation and target.",
+          "24h quote volume is $200,846,407.",
+          "No RSI supplied, so momentum rules run without it.",
+          "Momentum rule: 24h change at or below -1% gives a SHORT paper signal.",
+          "Confidence 78 combines momentum size, volume confirmation, and a volatility penalty above an 8% range.",
+          "Risk distance is 1.90% and target distance is 3.80%, a fixed 1 to 2 paper ratio."
+        ],
+        "paperOnly": true
+      },
+      "hash": "0050a24c06065c1b0254d9e687318e683990ec0285c9b8352a920ff96bd36ee8"
+    }
+  ],
+  "outcomes": []
+}
